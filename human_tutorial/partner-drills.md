@@ -35,11 +35,17 @@ The check `dummy_clear_mm` (in `check_actions.py`) is 15 minus how far the athle
 ## Checks (`python3 -I tools/check_actions.py`)
 All eight pass reach, floor, loop, limits, order and dummy clearance. **Skin stretch** is a WARN on Guard Pass, Side Control Transition and the two others at the pose of side control, and a **FAIL** (over x4) on Knee Slide Pass and Mount Transition for a few frames near side control: the crotch skin stretches when the legs spread behind the pelvis. Side control as built stretches x3.6 to x3.8 on its own. Left for the clean-up.
 
-## First versions: what to improve
-* `check_actions.py` marks **dummy clearance FAIL** on all eight and **skin FAIL** on Armbar, Triangle Setup, Rear Naked Choke, Back Take and Sprawl and Reshoot (a WARN on Takedown Shot and Guard Pull Burpee). The overlaps are the athlete's thigh, forearm or head into the dummy's ellipsoids at holds where the two bodies are meant to touch (the legs round the dummy in the triangle, the head at the dummy's belly in the shot). The engine's `avoid` pushes limbs out of the dummy, but it works on knee and elbow poles and the pelvis only.
-* **Hands**: in several drills the hand is pulled back to the arm's reach (the *gap*: up to 15 to 40 cm at the worst frames, for instance on the armbar and the guard pull while the athlete falls back), so the hand is near the dummy but not on it.
-* The **armbar** finish and the **triangle** are rough: the legs are placed by hand and `avoid`. The armbar is a reclined finish across the dummy's chest with its arm drawn to the chest, not a locked armbar.
-* **Drag and Carry** is the carry, in place; the drag along the floor is not shown.
-* All of this was done on the man; none of it has been looked at on the woman.
+## Where the drills stand (what to improve)
+`check_actions.py`: 133 exercises, 6 FAIL, 42 WARN. Of the 16 partner drills, 10 pass the dummy-clearance check and 5 fail it (Armbar, Triangle Setup, Rear Naked Choke, Fireman's Carry); the order test is exact on all 133. Both bodies were measured (the engine's polish step also keeps *her* out of the dummy and off the floor).
+
+Done in the second pass: Back Take (an extra key with the feet swung wide before the hooks go in, the arms around the flank of the dummy, the athlete well behind it), Takedown Shot and Sprawl (head beside the hip, trailing leg wide), Guard Pull Burpee, Triangle Setup and the guard poses (the athlete lies on the floor, not 10 cm above it), Fireman's Carry (head down, dummy further back on the shoulders). Engine: the auto-lean search now prefers leans that stay out of the dummy (it used to jump between two solutions and give one-frame overlaps), the polish step can turn the head, a final safety lifts the pelvis if the body is more than 4 mm in the floor, and `knee_cap` limits how far a knee pole may wander. When a drill glitches on one frame, probe the neighbouring `t` values: it is usually a jump between two solutions, and an extra key in the transition fixes it.
+
+Left for later:
+* **Armbar** (overlap 30 to 40 mm in the transitions, skin FAIL, the hands 17 to 30 cm off the dummy's wrist): needs a real redesign, for instance an armbar from guard. The finish is a reclined hold with the arm drawn to the chest, not a locked armbar.
+* **Fireman's Carry**: the right hand falls up to 12 cm short of the dummy's thigh during the lift; one pose overlaps by 21 mm.
+* **Rear Naked Choke**: the forearm round the neck overlaps the dummy's neck proxy by about 15 mm and the left hand is about 4 cm off its target.
+* **Triangle Setup**: skin stretch FAIL (x4.4) on the legs of the finish.
+* **Drag and Carry** is the carry in place; the drag along the floor is not shown.
+* Back Take for her overlaps by 11 mm (his 9 mm).
 
 [Contents](README.md)

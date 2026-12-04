@@ -30,7 +30,7 @@ DM_JOINT = {"torso": "Dm_Torso", "head": "Dm_Head", "armL": "Dm_ArmL", "foreL": 
             "thighL": "Dm_ThighL", "shinL": "Dm_ShinL", "thighR": "Dm_ThighR", "shinR": "Dm_ShinR"}
 _B = rig.data.bones
 START = {"dm": {"root": tuple(_B["Dummy"].head_local), "rrot": (0, 0, 0), **{k: (0, 0, 0) for k in DM_JOINT}},
-         "hips": tuple(_B["Hips"].head_local), "hips_rot": (0, 0, 0), "chest_rot": (0, 0, 0), "head_rot": (0, 0, 0), "lean": 60.0, "settle": 0.0, "ground": True, "avoid": False, "floor_only": False}
+         "hips": tuple(_B["Hips"].head_local), "hips_rot": (0, 0, 0), "chest_rot": (0, 0, 0), "head_rot": (0, 0, 0), "lean": 60.0, "settle": 0.0, "ground": True, "avoid": False, "floor_only": False, "refine": True, "knee_cap": 0.0}
 for _s in "LR":
     START.update({f"foot{_s}": tuple(_B[f"Foot_IK.{_s}"].head_local), f"foot{_s}_rot": (0, 0, 0), f"toes{_s}": 0.0, f"knee{_s}": tuple(_B[f"Knee_Pole.{_s}"].head_local),
                   f"hand{_s}": tuple(_B[f"Hand_IK.{_s}"].head_local), f"hand{_s}_rot": (0, 0, 0), f"fist{_s}": 0.0, f"elbow{_s}": None})
@@ -115,6 +115,7 @@ def _fixed(spec):
 _FULL = {}
 def pose(drill, t):
     """the pose table for a drill at t = 0..1: a list of keys (see the top of the file) or the name of one in DRILLS"""
+    skin_baseline()                                  # the first call clears the pose: do it before anything is applied (it made the very first frame of an action differ from the last)
     if isinstance(drill, str):
         if drill not in _FULL: _FULL[drill] = full_keys(DRILLS[drill])
         keys = _FULL[drill]
@@ -124,6 +125,11 @@ def pose(drill, t):
         if a["chest_rot"][0] is None: a = _fixed(a)
         else: b = _fixed(b)
     return _solve(a, b, s)[0]
+
+def _deep_flag():
+    """1 if the athlete (this pose, hands excluded) is more than 10 mm inside the dummy, else 0: used to choose between leans that reach equally well"""
+    v, _c = mesh_state(); w = v.copy(); w[regions() == "hands"] = 1e3
+    return 1 if _overlap_cost(w, pose_bones())[1] > 10.0 else 0
 
 def _solve(a, b, s):
     """(the pose table, the resolved spec) between the complete specs a and b, s = 0..1 of the way"""
@@ -143,10 +149,10 @@ def _solve(a, b, s):
     pref = out.get("lean", 60.0); best = None                                                       # "auto": the lean that lets the hands reach (the smallest error; among those that reach, the closest to out["lean"])
     for tilt in range(0, 101, 4):
         out["chest_rot"] = (float(tilt),) + tuple(chest_tail)
-        _apply(_build(out, dm)); err = max(reach_errors()[:2]); score = (max(err, 1.0), abs(tilt - pref))
+        _apply(_build(out, dm)); err = max(reach_errors()[:2]); score = (max(err, 1.0), _deep_flag(), abs(tilt - pref))
         if best is None or score < best[0]: best = (score, tilt)
     for tilt in (best[1] - 3, best[1] - 2, best[1] - 1, best[1] + 1, best[1] + 2, best[1] + 3):           # refine
-        out["chest_rot"] = (float(tilt),) + tuple(chest_tail); _apply(_build(out, dm)); err = max(reach_errors()[:2]); score = (max(err, 1.0), abs(tilt - pref))
+        out["chest_rot"] = (float(tilt),) + tuple(chest_tail); _apply(_build(out, dm)); err = max(reach_errors()[:2]); score = (max(err, 1.0), _deep_flag(), abs(tilt - pref))
         if score < best[0]: best = (score, tilt)
     out["chest_rot"] = (float(best[1]),) + tuple(chest_tail)
     return _settle(out, dm), out
@@ -164,8 +170,10 @@ def _ground(out, dm):
     m = _foot_masks()
     for _ in range(2):
         _apply(_build(out, dm)); v, _c = mesh_state(); moved = False
+        fl = _female_lows()
         for sd in "LR":
             low = float(v[m[sd], 2].min())
+            if fl is not None: low = min(low, fl[1 if sd == "L" else 2])
             if low < -0.001: p = out[f"foot{sd}"]; out[f"foot{sd}"] = (p[0], p[1], p[2] - low + 0.001); moved = True
         if not moved: break
 
@@ -177,8 +185,9 @@ def _settle(out, dm):
         base = out["hips"]
         for k in range(int(round(h / 0.01)) + 1):
             out["hips"] = (base[0], base[1], base[2] + 0.01 * k); _apply(_build(out, dm))
-            v, _ = mesh_state()
-            if (out.get("floor_only", False) or dummy_penetration(v)[0] <= 3.0) and v[regions() == "body", 2].min() > -0.002: break              # out of the dummy and off the floor
+            v, _ = mesh_state(); fl = _female_lows(); low = float(v[regions() == "body", 2].min())
+            if fl is not None: low = min(low, fl[0])
+            if (out.get("floor_only", False) or dummy_penetration(v)[0] <= 3.0) and low > -0.002: break              # out of the dummy and off the floor
         q0 = {sd: out[f"knee{sd}"] for sd in "LR"}                  # still through the floor (the knees: a bent leg bulges down): turn the knees up and forward, in proportion to how deep they are
         for _ in range(6):
             sink = -float(v[regions() == "body", 2].min())
@@ -186,6 +195,15 @@ def _settle(out, dm):
             for sd in "LR": q = q0[sd]; out[f"knee{sd}"] = (q[0], q[1], out[f"knee{sd}"][2] + 5.0 * (sink - 0.002))
             _apply(_build(out, dm)); v, _ = mesh_state()
     if out.get("avoid", False): _avoid(out, dm)
+    if out.get("refine", False): _refine(out, dm); _ground(out, dm)
+    cap = out.get("knee_cap", 0.0)
+    if cap > 0:                                                  # the searches above can throw a knee pole far away at one sample: keep it within `cap` metres of the pelvis
+        h = Vector(out["hips"])
+        for sd in "LR":
+            d = Vector(out[f"knee{sd}"]) - h
+            if d.length > cap: out[f"knee{sd}"] = tuple(h + d.normalized() * cap)
+    _apply(_build(out, dm)); v, _c = mesh_state(); sink = -float(v[regions() != "hands", 2].min())          # a safety for a solve that went wrong at one sample: never leave the body more than 4 mm in the floor
+    if sink > 0.004: h = out["hips"]; out["hips"] = (h[0], h[1], h[2] + sink)
     return _clamp_reach(out, dm)
 
 ARM_REACH = 0.96 * ((_B["UpperArm.L"].tail_local - _B["UpperArm.L"].head_local).length + (_B["ForeArm.L"].tail_local - _B["ForeArm.L"].head_local).length)
@@ -250,6 +268,96 @@ def _avoid(out, dm, iters=14):
         vec, w = push["trunk"]
         if w > 0:
             d = vec / w; d.z = 0.0; hp = Vector(out["hips"]) + d * min(0.2, w * 0.002 + deepest) * 0.8; out["hips"] = tuple(hp)       # sideways only: lifting is settle's job
+
+_FEM = {}
+if bpy.data.objects.get("Body_F") is not None and bpy.data.objects["Body_F"].hide_get():       # visible from the start, so her skinned mesh is evaluated the same way on every call
+    bpy.data.objects["Body_F"].hide_set(False); bpy.context.view_layer.update()
+def _female_verts():
+    """the woman's skin (hands blanked out), if she is in the file: refine keeps BOTH bodies out of the dummy, since the two share one animation"""
+    ob = bpy.data.objects.get("Body_F")
+    if ob is None: return None
+    if not _FEM:
+        names = {g.index: g.name for g in ob.vertex_groups}
+        dom = [names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "" for v in ob.data.vertices]
+        _FEM["hands"] = np.array([d.startswith(("Hand.", "Index", "Middle", "Ring", "Pinky", "Thumb")) for d in dom])
+        _FEM["feet"] = {sd: np.array([d in (f"Foot.{sd}", f"Toes.{sd}") for d in dom]) for sd in "LR"}; _FEM["body"] = ~_FEM["hands"] & ~(_FEM["feet"]["L"] | _FEM["feet"]["R"])
+    if ob.hide_get(): ob.hide_set(False); bpy.context.view_layer.update()
+    m = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); n = len(m.vertices)
+    v = np.empty(n * 3); m.vertices.foreach_get("co", v); v = v.reshape(n, 3); ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+    v = v.copy(); v[_FEM["hands"]] = 1e3; return v
+
+def _female_lows():
+    """(lowest body vertex z, lowest left foot, lowest right foot) of the woman, or None"""
+    vf = _female_verts()
+    if vf is None: return None
+    return float(vf[_FEM["body"], 2].min()), float(vf[_FEM["feet"]["L"], 2].min()), float(vf[_FEM["feet"]["R"], 2].min())
+
+def _overlap_only(v, P):
+    total = 0.0; deepest = 0.0
+    for bone, (cy, hl, hx, hz) in _PARTS.items():
+        A = np.array((_B[bone].matrix_local @ P[bone].matrix.inverted())[:3]); q = v @ A[:, :3].T + A[:, 3]
+        c = np.array([_B[bone].head_local.x, cy, _B[bone].head_local.z]); u = (q - c) / np.array([hx, hl, hz]); n = np.sqrt((u * u).sum(axis=1)); idx = np.where(n < 1)[0]
+        if len(idx): d = (1 - n[idx]) * min(hx, hz) * 100.0; total += float((d ** 2).sum()); deepest = max(deepest, float(d.max()) * 10)
+    return total, deepest
+
+def _overlap_cost(v, P):
+    """(sum of squared overlap depths in cm^2, deepest mm, the limbs involved) of the athlete's skin (hands excluded) inside the dummy"""
+    masks = _limb_masks(); total = 0.0; deepest = 0.0; hit = set()
+    for bone, (cy, hl, hx, hz) in _PARTS.items():
+        A = np.array((_B[bone].matrix_local @ P[bone].matrix.inverted())[:3]); q = v @ A[:, :3].T + A[:, 3]
+        c = np.array([_B[bone].head_local.x, cy, _B[bone].head_local.z]); u = (q - c) / np.array([hx, hl, hz]); n = np.sqrt((u * u).sum(axis=1)); idx = np.where(n < 1)[0]
+        if not len(idx): continue
+        depth = (1 - n[idx]) * min(hx, hz) * 100.0                       # cm
+        total += float((depth ** 2).sum()); deepest = max(deepest, float(depth.max()) * 10)
+        for k, m in masks.items():
+            if m[idx].any(): hit.add(k)
+    return total, deepest, hit
+
+def _stretch(v):
+    """the largest stretch of any body edge (hands excluded) against the T-pose, as check_actions measures it"""
+    e, L0, body_ok, hand_ok, V0 = skin_baseline(); R = np.linalg.norm(v[e[:, 0]] - v[e[:, 1]], axis=1) / np.where(L0 > 0, L0, 1)
+    return float(R[body_ok].max())
+
+def _refine(out, dm, iters=7):
+    """polish a pose that still overlaps the dummy or stretches the skin: a small pattern search over the pelvis, the lean and the knee and elbow poles of the limbs that are inside the dummy
+    (and, for a stretched crotch, the knees and the pelvis tilt), trading the overlap and the stretch against how far each value moves from the key's, how far the floor is breached and
+    how much the hands fall short"""
+    for sd in "LR":
+        if out[f"elbow{sd}"] is None: out[f"elbow{sd}"] = _auto_elbow(out, sd, _rot3(out["chest_rot"]))
+    body_mask = regions() == "body"; feet_mask = regions() == "feet"
+    def cost(o, x0):
+        _apply(_build(o, dm)); v, _c = mesh_state(); st = _stretch(v); w = v.copy(); w[regions() == "hands"] = 1e3; P = pose_bones()
+        ov, deep, hit = _overlap_cost(w, P); body_low = float(v[body_mask, 2].min()); feet_low = float(v[feet_mask, 2].min())
+        vf = _female_verts()
+        if vf is not None: ovf, deepf = _overlap_only(vf, P); ov += ovf; deep = max(deep, deepf)
+        floor = max(0.0, -(min(body_low, feet_low) + 0.002)) * 1000; reach = max(reach_errors()[:2]); reg = 0.0
+        for (k, i, scale) in x0: reg += ((o[k][i] - x0[(k, i, scale)]) / scale) ** 2
+        return ov + 0.05 * floor ** 2 + 0.02 * reach ** 2 + 0.25 * reg + 40.0 * max(0.0, st - 3.2) ** 2, deep, hit, st
+    _apply(_build(out, dm)); v, _c = mesh_state(); st = _stretch(v); w = v.copy(); w[regions() == "hands"] = 1e3
+    ov, deep, hit = _overlap_cost(w, pose_bones()); vf = _female_verts()
+    if vf is not None: deep = max(deep, _overlap_only(vf, pose_bones())[1])
+    if deep < 8.0 and st < 3.7: return
+    params = []
+    if "trunk" in hit: params += [("hips", 0, 0.05), ("hips", 1, 0.05), ("chest_rot", 0, 8.0), ("chest_rot", 2, 8.0), ("head_rot", 0, 10.0), ("head_rot", 2, 10.0)]
+    for sd in "LR":
+        if "leg" + sd in hit or st >= 3.7: params += [(f"knee{sd}", i, 0.15) for i in range(3)]
+        if "leg" + sd in hit: params += [(f"foot{sd}", i, 0.10) for i in range(3)]
+        if "arm" + sd in hit: params += [(f"elbow{sd}", i, 0.15) for i in range(3)]
+    if st >= 3.7: params += [("hips_rot", 0, 8.0), ("hips", 2, 0.04)]
+    if not params:                                                                         # only the other body overlaps: let every limb and the trunk move
+        hit = {"trunk", "legL", "legR", "armL", "armR"}
+        params = [("hips", 0, 0.05), ("hips", 1, 0.05), ("chest_rot", 0, 8.0), ("chest_rot", 2, 8.0)] + [(f"{k}{sd}", i, 0.15) for sd in "LR" for k in ("knee", "elbow") for i in range(3)]
+    params = list(dict.fromkeys(params))
+    x0 = {(k, i, sc): out[k][i] for (k, i, sc) in params}; cur = cost(out, x0)[0]; steps = {p: p[2] * 0.6 for p in params}
+    for _ in range(iters):
+        for p in params:
+            k, i, sc = p
+            for sign in (1, -1):
+                trial = dict(out); t = list(trial[k])
+                if t[i] is None: continue
+                t[i] = t[i] + sign * steps[p]; trial[k] = tuple(t); c = cost(trial, x0)[0]
+                if c < cur - 1e-9: cur = c; out.update({k: trial[k]}); break
+        steps = {p: st_ * 0.5 for p, st_ in steps.items()}
 
 def _build(out, dm):
     """the pose table from a resolved spec"""

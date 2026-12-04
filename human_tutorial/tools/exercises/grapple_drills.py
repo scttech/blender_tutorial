@@ -164,18 +164,18 @@ _BH_BOT = {**{k: v for k, v in _BH_TOP.items() if k.startswith(("foot", "knee", 
 DRILLS["DummyBearHugSquat"] = pingpong([(0.0, {"dm": bear_hug((0, 0.06, 0.97), 6), **_BH_TOP}), (1.0, {"dm": bear_hug((0, 0.30, 0.60), 24), **_BH_BOT})], hold=0.12)
 
 # ---------------------------------------------------------------- armbar: the athlete reclined beside the dummy's shoulder, its near arm held straight to his chest between his thighs
-_AB_WRIST = (0.80, -1.27, 0.46)
+_AB_WRIST = (0.80, -1.27, 0.66)
 def _ab_dm(): return _lyingdm(armR=aim_arm(_lyingdm(), "R", _AB_WRIST))
 def armbar():
-    return {"hips": (0.52, -1.28, 0.20), "hips_rot": (-62, 0, -90), "chest_rot": (-54, 0, -90), "head_rot": (28, 0, 0), "settle": 0.0, "avoid": True,
+    return {"hips": (0.52, -1.28, 0.105), "hips_rot": (-62, 0, -90), "chest_rot": (-54, 0, -90), "head_rot": (28, 0, 0), "settle": 0.0, "avoid": True,
             "footL": (-0.32, -1.60, 0.10), "footL_rot": (0, 0, 90), "kneeL": (0.10, -1.62, 0.95),
             "footR": (-0.32, -0.96, 0.10), "footR_rot": (0, 0, 90), "kneeR": (0.10, -0.94, 0.95),
-            "handL": ("near", "Dm_ForearmR", 0.22, (0.8, -1.2, 1.5), 0.0, 0.05), "handR": ("near", "Dm_ForearmR", 0.14, (0.8, -1.2, 1.5), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
+            "handL": ("near", "Dm_ForearmR", 0.22, (0.8, -1.2, 1.5), 0.0, 0.09), "handR": ("near", "Dm_ForearmR", 0.14, (0.8, -1.2, 1.5), 0.0, 0.09), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
 DRILLS["_armbar"] = [(0.0, {"dm": _ab_dm(), **armbar()})]
 
 _MA_WRIST = (0.12, -1.02, 0.62)
 _ma_dm = lambda: _lyingdm(armR=aim_arm(_lyingdm(), "R", _MA_WRIST))
-_wrist_hands = {"handL": ("near", "Dm_ForearmR", 0.22, (0.8, -1.2, 1.5), 0.0, 0.05), "handR": ("near", "Dm_ForearmR", 0.14, (0.8, -1.2, 1.5), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
+_wrist_hands = {"handL": ("near", "Dm_ForearmR", 0.22, (0.8, -1.2, 1.5), 0.0, 0.09), "handR": ("near", "Dm_ForearmR", 0.14, (0.8, -1.2, 1.5), 0.0, 0.09), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
 _AB = [(0.0, {"dm": _lyingdm(), **mount()}),
        (0.25, {"dm": _ma_dm(), **{**mount(), **_wrist_hands, "chest_rot": (None, 0, 0), "lean": 45}}),
        (0.6, {"dm": _ma_dm(), **{**mount(), **_wrist_hands, "hips": (0.28, -1.10, 0.36), "hips_rot": (20, 0, -55), "chest_rot": (10, 0, -60), "head_rot": (0, 0, 0), "settle": 0.1, "avoid": True,
@@ -187,49 +187,51 @@ DRILLS["DummyArmbarDrill"] = pingpong(_AB, hold=0.2)
 _SIT = dict(root=(0, -0.30, 0.11), rrot=(0, 0, 0), torso=(90, 0, 0), head=(0, 0, 0), thighL=(0, 0, 40), thighR=(0, 0, -40), armL=(-65, 0, 10), armR=(-65, 0, -10), foreL=(0, 0, 0), foreR=(0, 0, 0))
 def back_control(choke=True):
     """the athlete reclined behind the sitting dummy, his feet hooked inside its thighs, one arm round its neck (the choke) and the other hand behind its head"""
-    return {"hips": (0.0, -0.16, 0.11), "hips_rot": (-24, 0, 0), "chest_rot": (-18, 0, 0), "head_rot": (10, 0, 0), "settle": 0.3, "floor_only": True, "avoid": True,
-            "footL": (0.24, -0.56, 0.12), "footL_rot": (20, 0, 0), "footR": (-0.24, -0.56, 0.12), "footR_rot": (20, 0, 0), "kneeL": (0.28, -0.40, 0.50), "kneeR": (-0.28, -0.40, 0.50),
-            "handL": ("near", "Dm_Torso", 0.50, (0, -5, 1.3), 0.0, 0.05) if choke else ("near", "Dm_Torso", 0.45, (0.5, -3, 1.2), 0.0, 0.05),
+    return {"hips": (0.0, 0.05, 0.08), "hips_rot": (-24, 0, 0), "chest_rot": (-18, 0, 0), "head_rot": (10, 0, 0), "settle": 0.1, "floor_only": True, "avoid": True,
+            "footL": (0.28, -0.56, 0.12), "footL_rot": (20, 0, 0), "footR": (-0.28, -0.56, 0.12), "footR_rot": (20, 0, 0), "kneeL": (0.50, -0.34, 0.46), "kneeR": (-0.50, -0.34, 0.46),
+            "handL": ("near", "Dm_Head", 0.0, (0, -5, -0.3), 0.0, 0.07) if choke else ("near", "Dm_Torso", 0.45, (3, -1.5, 0.6), 0.0, 0.08),
             "handR": ("near", "Dm_Head", 0.10, (0, 5, 1.0), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.6, "fistR": 0.6}
 
-_RNC_OPEN = {**back_control(False), "handL": ("near", "Dm_Torso", 0.40, (0.6, -2, 1.1), 0.0, 0.05), "handR": ("near", "Dm_Torso", 0.40, (-0.6, -2, 1.1), 0.0, 0.05), "fistL": 0.3, "fistR": 0.3}
-DRILLS["DummyRearNakedChokeDrill"] = pingpong([(0.0, {"dm": _SIT, **_RNC_OPEN}), (0.5, {"dm": _SIT, **back_control(True)}), (1.0, {"dm": {**_SIT, "head": (-15, 0, 0)}, **{**back_control(True), "chest_rot": (-14, 0, 0)}})], hold=0.3)
+def _rnc(choke): return {**back_control(choke), "hips": (0.0, 0.07, 0.08), "hips_rot": (-6, 0, 0), "chest_rot": (6, 0, 0), "head_rot": (0, 0, 0)}
+_RNC_OPEN = {**_rnc(False), "handL": ("near", "Dm_Head", 0.10, (2.5, -2, 0.3), 0.0, 0.10), "handR": ("near", "Dm_Head", 0.10, (-2.5, -2, 0.3), 0.0, 0.10), "fistL": 0.3, "fistR": 0.3}
+DRILLS["DummyRearNakedChokeDrill"] = pingpong([(0.0, {"dm": _SIT, **_RNC_OPEN}), (0.5, {"dm": _SIT, **_rnc(True)}), (1.0, {"dm": {**_SIT, "head": (-15, 0, 0)}, **{**_rnc(True), "chest_rot": (10, 0, 0)}})], hold=0.3)
 
 def _side_start():
     """kneeling beside the sitting dummy (at its +x side, level with its hips), a hand on its far shoulder and the other on its near hip"""
-    return {**kneeling((0.66, -0.34, 0.40), -90, 0.34), "hips": (0.66, -0.34, 0.40), "hips_rot": (35, 0, -90), "chest_rot": (None, 0, -90), "lean": 50, "head_rot": (-30, 0, 0), "settle": 0.1, "avoid": True,
-            "handL": ("near", "Dm_Torso", 0.46, (0.3, -0.34, 1.1), 0.0, 0.05), "handR": ("near", "Dm_Torso", 0.20, (0.3, -0.34, 0.5), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.5, "fistR": 0.5}
+    return {**kneeling((0.66, -0.34, 0.40), -90, 0.34), "hips": (0.66, -0.34, 0.40), "hips_rot": (35, 0, -90), "chest_rot": (None, 0, -90), "lean": 50, "head_rot": (-30, 0, 0), "settle": 0.1, "floor_only": True, "avoid": True, "knee_cap": 0.6,
+            "handL": ("near", "Dm_Torso", 0.46, (3, -0.8, 0.8), 0.0, 0.10), "handR": ("near", "Dm_Torso", 0.20, (3, -0.3, 0.3), 0.0, 0.10), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.5, "fistR": 0.5}
 def _mid_back():
-    return {**kneeling((0.48, 0.02, 0.38), -135, 0.34), "hips": (0.48, 0.02, 0.38), "hips_rot": (30, 0, -140), "chest_rot": (None, 0, -140), "lean": 40, "head_rot": (-25, 0, 0), "settle": 0.3, "avoid": True,
-            "handL": ("near", "Dm_Torso", 0.46, (0.3, 2, 1.1), 0.0, 0.05), "handR": ("near", "Dm_Torso", 0.30, (-0.3, 2, 0.9), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.6, "fistR": 0.6}
-DRILLS["DummyBackTake"] = pingpong([(0.0, {"dm": _SIT, **_side_start()}), (0.5, {"dm": _SIT, **_mid_back()}), (1.0, {"dm": _SIT, **back_control(False)})], hold=0.3)
+    return {**kneeling((0.40, 0.06, 0.38), -50, 0.34), "hips": (0.40, 0.06, 0.38), "hips_rot": (30, 0, -50), "chest_rot": (None, 0, -50), "lean": 40, "head_rot": (-25, 0, 0), "settle": 0.1, "floor_only": True, "avoid": True,
+            "handL": ("near", "Dm_Torso", 0.46, (3, 1.2, 0.8), 0.0, 0.10), "handR": ("near", "Dm_Torso", 0.30, (3, 1.5, 0.4), 0.0, 0.10), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.6, "fistR": 0.6}
+_SIT_N = {**_SIT, "thighL": (0, 0, 8), "thighR": (0, 0, -8), "armL": (45, 0, -25), "armR": (45, 0, 25)}          # the dummy's legs together until the hooks go in
+DRILLS["DummyBackTake"] = pingpong([(0.0, {"dm": _SIT_N, **_side_start()}), (0.5, {"dm": _SIT_N, **_mid_back()}), (0.65, {"dm": _SIT_N, **back_control(False), "hips": (0.0, 0.12, 0.16), "footL": (0.62, -0.18, 0.14), "footR": (-0.62, -0.18, 0.14), "kneeL": (0.66, -0.02, 0.42), "kneeR": (-0.66, -0.02, 0.42), "avoid": True, "refine": True}), (0.8, {"dm": _SIT_N, **back_control(False)}), (1.0, {"dm": {**_SIT, "armL": _SIT_N["armL"], "armR": _SIT_N["armR"]}, **back_control(False)})], hold=0.3)
 
 # ---------------------------------------------------------------- triangle setup: the athlete on his back, the dummy kneeling over him
-_KNL = dict(root=(0, -0.62, 0.52), rrot=(90, 0, 180), torso=(62, 0, 0), head=(10, 0, 0), thighL=(0, 0, 0), thighR=(0, 0, 0), shinL=(-90, 0, 0), shinR=(-90, 0, 0), armL=(30, 0, 12), armR=(30, 0, -12), foreL=(25, 0, 0), foreR=(25, 0, 0))
+_KNL = dict(root=(0, -0.62, 0.52), rrot=(90, 0, 180), torso=(62, 0, 0), head=(10, 0, 0), thighL=(0, 0, 0), thighR=(0, 0, 0), shinL=(-90, 0, 0), shinR=(-90, 0, 0), armL=(30, 0, -8), armR=(30, 0, 8), foreL=(25, 0, 0), foreR=(25, 0, 0))
 def _on_back(**kw):
-    d = {"hips": (0.0, -0.28, 0.14), "hips_rot": (-86, 0, 0), "chest_rot": (-80, 0, 0), "head_rot": (20, 0, 0), "settle": 0.0, "avoid": True,
+    d = {"hips": (0.0, -0.28, 0.09), "hips_rot": (-86, 0, 0), "chest_rot": (-80, 0, 0), "head_rot": (20, 0, 0), "settle": 0.0, "avoid": True,
          "handL_rot": (0, 0, 0), "handR_rot": (0, 0, 0), "fistL": 0.5, "fistR": 0.5}
     d.update(kw); return d
 _GUARD_LEGS = dict(footL=(0.26, -0.78, 0.40), footL_rot=(20, 0, 0), footR=(-0.26, -0.78, 0.40), footR_rot=(20, 0, 0), kneeL=(0.34, -0.40, 0.60), kneeR=(-0.34, -0.40, 0.60))
 _TRI_LEGS = dict(footL=(-0.16, -0.80, 0.70), footL_rot=(20, 0, 0), footR=(0.10, -0.74, 0.58), footR_rot=(20, 0, 0), kneeL=(0.20, -0.45, 0.70), kneeR=(-0.18, -0.45, 0.62))
 _hands_collar = dict(handL=("near", "Dm_Torso", 0.46, "hips", 0.12, 0.05), handR=("near", "Dm_Torso", 0.46, "hips", -0.12, 0.05))
 DRILLS["DummyTriangleSetup"] = pingpong([(0.0, {"dm": _KNL, **_on_back(**_GUARD_LEGS, **_hands_collar)}),
-                                         (0.5, {"dm": {**_KNL, "torso": (68, 0, 0)}, **_on_back(hips=(0.0, -0.30, 0.14), **_GUARD_LEGS, **_hands_collar)}),
-                                         (1.0, {"dm": {**_KNL, "torso": (72, 0, 0), "armL": (50, 0, 40)}, **_on_back(hips=(0.0, -0.34, 0.15), **_TRI_LEGS, **_hands_collar)})], hold=0.3)
+                                         (0.5, {"dm": {**_KNL, "torso": (68, 0, 0)}, **_on_back(hips=(0.0, -0.30, 0.09), **_GUARD_LEGS, **_hands_collar)}),
+                                         (1.0, {"dm": {**_KNL, "torso": (72, 0, 0), "armL": (50, 0, 40), "armR": (50, 0, -40)}, **_on_back(hips=(0.0, -0.34, 0.075), **_TRI_LEGS, **_hands_collar)})], hold=0.3)
 
 # ---------------------------------------------------------------- the dummy standing upright (held up), facing the athlete, for the takedown, the sprawl and the guard pull
 _STAND_DM = dict(root=(0, -0.75, 0.94), rrot=(90, 0, 180), armL=(-12, 0, 8), armR=(-12, 0, -8))
 def _stand_hands(): return {"handL": (0.14, -0.35, 1.36), "handR": (-0.14, -0.35, 1.36), "handL_rot": (0, 0, 0), "handR_rot": (0, 0, 0), "fistL": 0.7, "fistR": 0.7}
 _thighs = {"handL": ("near", "Dm_ThighR", 0.30, (0, 5, 0.7), 0.0, 0.05), "handR": ("near", "Dm_ThighL", 0.30, (0, 5, 0.7), 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
-def _shoot(hz=0.52, y=-0.24):
-    """the penetration step: a deep lunge into the standing dummy, the head at its belly, both hands behind its thighs"""
-    return {"hips": (0.0, y, hz), "hips_rot": (30, 0, 0), "chest_rot": (None, 0, 0), "lean": 70, "head_rot": (-45, 0, 0), "settle": 0.1,
-            "footL": (0.20, y - 0.12, 0.10), "footL_rot": (0, 0, 0), "kneeL": (0.20, y - 0.55, 0.40),
-            "footR": (-0.16, y + 0.45, 0.17), "footR_rot": (65, 0, 0), "kneeR": (-0.16, y - 0.10, 0.20), "toesR": 0.0, **_thighs}
+def _shoot(hz=0.52, y=-0.24, x=0.32):
+    """the penetration step: a deep lunge into the standing dummy, the head beside its hip (not in its belly: x is how far to the side), both hands behind its thighs"""
+    return {"hips": (x, y, hz), "hips_rot": (30, 0, 0), "chest_rot": (None, 0, 8), "lean": 70, "head_rot": (-35, 0, 0), "settle": 0.1, "avoid": True,
+            "footL": (x + 0.20, y - 0.12, 0.10), "footL_rot": (0, 0, 0), "kneeL": (x + 0.20, y - 0.55, 0.40),
+            "footR": (x - 0.16, y + 0.45, 0.17), "footR_rot": (65, 0, 0), "kneeR": (x - 0.16, y - 0.10, 0.20), "toesR": 0.0, **_thighs}
 _SH_STAND = {"dm": _STAND_DM, **stand(0, 0.05), "chest_rot": (4, 0, 0), "head_rot": (0, 0, 0), **_stand_hands()}
 _SH_LEVEL = {"dm": _STAND_DM, **stand(0, -0.02, z=0.66, wide=1.5), "chest_rot": (None, 0, 0), "lean": 35, "head_rot": (-25, 0, 0), "handL": ("near", "Dummy", 0.0, (0, 5, 1.0), 0.12, 0.05), "handR": ("near", "Dummy", 0.0, (0, 5, 1.0), -0.12, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.4, "fistR": 0.4}
 DRILLS["DummyTakedownShot"] = pingpong([(0.0, _SH_STAND), (0.25, _SH_LEVEL), (0.5, {"dm": _STAND_DM, **_shoot()}),
-                                        (0.75, {"dm": {**_STAND_DM, "root": (0, -0.82, 0.62), "rrot": (48, 0, 180)}, **{**_shoot(0.46, -0.40), "chest_rot": (None, 0, 0)}}),
+                                        (0.75, {"dm": {**_STAND_DM, "root": (0, -0.82, 0.62), "rrot": (48, 0, 180)}, **{**_shoot(0.46, -0.40), "chest_rot": (None, 0, 0), "footR": (-0.50, 0.00, 0.17), "kneeR": (-0.50, -0.25, 0.20)}}),
                                         (1.0, {"dm": _lyingdm(), **mount()})], hold=0.25)
 
 # ---------------------------------------------------------------- sprawl and reshoot: sprawl away from the standing dummy, hips low, then shoot back in and lift it
@@ -247,16 +249,17 @@ _GP_SIT = {"dm": {**_STAND_DM, "torso": (30, 0, 0), "head": (15, 0, 0)}, **stand
            "handL": ("near", "Dm_Torso", 0.46, "hips", 0.14, 0.05), "handR": ("near", "Dm_Torso", 0.46, "hips", -0.14, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.9, "fistR": 0.9}
 _GP_MID = {"dm": {**_STAND_DM, "root": (0, -0.70, 0.74), "torso": (30, 0, 0), "head": (12, 0, 0), "shinL": (-40, 0, 0), "shinR": (-40, 0, 0)}, **stand(0, -0.02, z=0.30, wide=1.3), "hips_rot": (-30, 0, 0), "chest_rot": (-30, 0, 0), "head_rot": (20, 0, 0), "settle": 0.0, "avoid": True,
            "handL": ("near", "Dm_Torso", 0.46, "hips", 0.14, 0.05), "handR": ("near", "Dm_Torso", 0.46, "hips", -0.14, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.9, "fistR": 0.9}
-_GP_BACK = {"dm": _KNL, **_on_back(**_GUARD_LEGS, **_hands_collar)}
+_GP_BACK = {"dm": _KNL, **_on_back(hips=(0.0, -0.28, 0.095), **_GUARD_LEGS, **_hands_collar)}
 DRILLS["DummyGuardPullBurpee"] = pingpong([(0.0, _GP_STAND), (0.3, _GP_SIT), (0.6, _GP_MID), (1.0, _GP_BACK)], hold=0.1)
 
 # ---------------------------------------------------------------- fireman's carry: lift the dummy from the floor onto the shoulders (lowering is the same in reverse)
-_FM_FLOOR = dict(root=(0.0, -0.55, 0.11), rrot=(0, 0, -90))
-_FM_CHEST = dict(root=(0.0, -0.26, 1.02), rrot=(0, 0, -90), armL=(10, 0, 0), armR=(10, 0, 0))
-_FM_SHOULDERS = dict(root=(0.0, 0.24, 1.58), rrot=(0, 0, -90), armL=(10, 0, 0), armR=(10, 0, 0), thighL=(10, 0, 0), thighR=(10, 0, 0))
-_fm_hands = {"handL": ("near", "Dummy", 0.0, "hips", 0.10, 0.05), "handR": ("near", "Dm_ThighR", 0.25, "hips", 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
-_fm_hands_up = {"handL": ("near", "Dm_ForearmL", 0.10, "hips", 0.0, 0.05), "handR": ("near", "Dm_ThighR", 0.30, "hips", 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
+_FM_FLOOR = dict(root=(0.0, -0.55, 0.11), rrot=(0, 180, -90), armL=(0, 0, 0), armR=(0, 0, 0))
+_FM_CHEST = dict(root=(0.0, -0.44, 1.05), rrot=(0, 180, -90), armL=(60, 0, 0), armR=(60, 0, 0))
+_FM_SHOULDERS = dict(root=(0.0, 0.36, 1.69), rrot=(0, 180, -90), armL=(75, 0, 0), armR=(75, 0, 0), thighL=(10, 0, 0), thighR=(10, 0, 0))
+_fm_hands = {"handL": ("near", "Dummy", 0.0, "hips", 0.10, 0.05), "handR": ("near", "Dm_ThighL", 0.25, "hips", 0.0, 0.05), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
+_fm_hands_up = {"handL": ("near", "Dm_ForearmR", 0.10, "hips", 0.0, 0.10), "handR": ("near", "Dm_ThighL", 0.30, "hips", 0.0, 0.10), "handL_rot": (0, 0, -90), "handR_rot": (0, 0, 90), "fistL": 0.8, "fistR": 0.8}
 DRILLS["DummyFiremansCarry"] = pingpong([
-    (0.0, {"dm": _FM_FLOOR, **stand(0, 0.10, z=0.62, wide=1.3), "chest_rot": (None, 0, 0), "lean": 70, "head_rot": (-45, 0, 0), "settle": 0.0, **_fm_hands}),
-    (0.5, {"dm": _FM_CHEST, **stand(0, 0.20, z=0.80, wide=1.2), "chest_rot": (None, 0, 0), "lean": 30, "head_rot": (-20, 0, 0), **_fm_hands}),
+    (0.0, {"dm": _FM_FLOOR, **stand(0, -0.02, z=0.62, wide=1.3), "chest_rot": (None, 0, 0), "lean": 70, "head_rot": (-45, 0, 0), "settle": 0.0, **_fm_hands}),
+    (0.45, {"dm": _FM_CHEST, **stand(0, 0.08, z=0.80, wide=1.2), "chest_rot": (None, 0, 0), "lean": 30, "head_rot": (-20, 0, 0), **_fm_hands}),
+    (0.75, {"dm": {**_FM_CHEST, "root": (0.0, -0.02, 2.02), "armL": (75, 0, 0), "armR": (75, 0, 0)}, **stand(0, 0.02, z=0.95, wide=1.1), "chest_rot": (None, 0, 0), "lean": 12, "head_rot": (-30, 0, 0), **_fm_hands_up}),
     (1.0, {"dm": _FM_SHOULDERS, **stand(0, 0.06, z=0.97), "chest_rot": (None, 0, 0), "lean": 8, "head_rot": (0, 0, 0), **_fm_hands_up})], hold=0.3)
