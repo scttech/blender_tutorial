@@ -15,6 +15,7 @@ Shrinking is an area average (every output pixel is the mean of the block of sou
 import bpy, numpy as np, os, tempfile
 
 ACTION, SET = globals().get("ACTION", "report"), globals().get("SET", "web")
+BODY, TAG = globals().get("BODY", "Body"), globals().get("TAG", "")      # a second body (the female) passes BODY = "Body_F", TAG = "_F" so its images do not collide with the first body's
 # role: (size, format, quality). The sizes are the SIDE of a square texture. emission None = leave the glow layer out.
 SETS = {
     "original": None,
@@ -24,7 +25,7 @@ SETS = {
     "small":  {"base": (1024, "JPEG", 90), "normal": (1024, "PNG", 0), "orm": (512, "JPEG", 90),  "emission": (512, "JPEG", 85)},
     "light":  {"base": (512, "JPEG", 85),  "normal": (512, "PNG", 0),  "orm": (256, "JPEG", 85),  "emission": (256, "JPEG", 80)},
 }
-mat = bpy.data.objects["Body"].data.materials[0]; nt = mat.node_tree
+mat = bpy.data.objects[BODY].data.materials[0]; nt = mat.node_tree
 bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 
 def feeder(socket_name, via=None):
@@ -46,11 +47,11 @@ def roles():
 def originals():
     """the original images by role. On the FIRST run they are renamed orig_<role> and put on a fake user, so they survive and can be found again."""
     names = ("base", "normal", "orm", "emission")
-    found = {r: bpy.data.images.get(f"orig_{r}") for r in names}
+    found = {r: bpy.data.images.get(f"orig_{r}{TAG}") for r in names}
     if not any(found.values()):
         for role, node in roles().items():
-            if node is not None: node.image.name = f"orig_{role}"; node.image.use_fake_user = True
-        found = {r: bpy.data.images.get(f"orig_{r}") for r in names}
+            if node is not None: node.image.name = f"orig_{role}{TAG}"; node.image.use_fake_user = True
+        found = {r: bpy.data.images.get(f"orig_{r}{TAG}") for r in names}
     return {r: im for r, im in found.items() if im}
 
 def to_array(im):
@@ -82,7 +83,7 @@ def build(set_name):
     spec, orig, out = SETS[set_name], originals(), {}
     for role, (size, fmt, q) in spec.items():
         if role not in orig: continue
-        name = f"{role}_{size}" + ("" if fmt == "JPEG" else "p")
+        name = f"{role}_{size}" + ("" if fmt == "JPEG" else "p") + TAG
         old = bpy.data.images.get(name)
         if old is not None and old.packed_file is not None and old.size[0] == size and not globals().get("REBUILD"):   # already built in this session: reuse it
             old.use_fake_user = True; out[role] = (old, old.packed_file.size, size, float("nan")); continue

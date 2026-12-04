@@ -8,7 +8,7 @@ The name, category and equipment come from the app. **The status column is our j
 
 | Status | Count | Meaning |
 |---|---|---|
-| **Built** | 117 | done: an action exists in the Blender file and passes the checks (from the text files in tools/exercises/ or the earlier Python tables) |
+| **Built** | 133 | done: an action exists in the Blender file and passes the checks (from the text files in tools/exercises/ or the earlier Python tables) |
 | **Variant** | 0 | an existing table with changed numbers or one changed grab; no new technique |
 | **New** | 10 | a new table, using techniques and props we already have |
 | **Fixture** | 7 | the motion is easy; it needs a bench, box, wall, chair or parallel bars modelled first (a static prop with no bones) |
@@ -18,7 +18,7 @@ The name, category and equipment come from the app. **The status column is our j
 | **Machine** | 0 | needs a machine or cable fixture modelled; the person mostly sits or stands still |
 | **Small prop** | 10 | needs a band, rope, wheel, ball or roller; bands and ropes bend, which a rigid prop bone cannot do |
 | **Technique** | 12 | needs something the animation library cannot do yet: travel across the floor (root motion), a gait cycle, inversion, or rolling and floor-to-standing transitions |
-| **Partner** | 16 | needs a second figure (a grappling dummy or a training partner), which means a second rig |
+| **Partner** | 0 | a grappling-dummy drill still to do: the dummy exists (11 bones in the rig, tools/build_dummy.py) and the pose engine moves it with the athlete (tools/exercises/grapple.py), but each drill needs its own key positions, see partner-drills.md |
 
 Total 179. The app lists *Goblet Squat* twice (dumbbell and kettlebell), so it counts twice here and shares one classification.
 
@@ -29,7 +29,7 @@ Total 179. The app lists *Goblet Squat* twice (dumbbell and kettlebell), so it c
 3. **Dumbbell, then barbell** (35): one prop each with grips, then many exercises. These are the biggest payoff per prop.
 4. **Fixtures** (13) and **small props** (10): a bench, box and wall unlock many at once.
 5. **Technique** (16): each needs a new library feature first (root motion, a gait cycle, rolling). Do them last, one feature at a time.
-6. **Machines** (17) and **Partner** (16): the most modelling for the least variety. Decide later whether the app needs them animated at all.
+6. **Machines** (17) and **Partner** (16): done (the partner drills are first versions: see partner-drills.md for what to improve).
 
 ## Chest (14)
 
@@ -242,23 +242,23 @@ Total 179. The app lists *Goblet Squat* twice (dumbbell and kettlebell), so it c
 | Bridge and Roll (Upa) | Bodyweight | Technique |
 | Granby Roll | Bodyweight | Technique |
 | Forward and Backward Break-Fall Roll | Bodyweight | Technique |
-| Leg Pummeling | Bodyweight | Partner |
+| Leg Pummeling | Bodyweight | Built |
 | Guard Walk Sit-Up | Bodyweight | Technique |
-| Dummy Guard Pass | Grappling Dummy | Partner |
-| Dummy Knee Slide Pass | Grappling Dummy | Partner |
-| Dummy Side Control Transition | Grappling Dummy | Partner |
-| Dummy Mount Transition | Grappling Dummy | Partner |
-| Dummy Armbar Drill | Grappling Dummy | Partner |
-| Dummy Triangle Setup | Grappling Dummy | Partner |
-| Dummy Rear Naked Choke Drill | Grappling Dummy | Partner |
-| Dummy Back Take | Grappling Dummy | Partner |
-| Dummy Takedown Shot | Grappling Dummy | Partner |
-| Dummy Fireman's Carry | Grappling Dummy | Partner |
-| Dummy Ground-and-Pound Posture Drill | Grappling Dummy | Partner |
-| Dummy Drag and Carry | Grappling Dummy | Partner |
-| Dummy Sprawl and Reshoot | Grappling Dummy | Partner |
-| Dummy Bear Hug Squat | Grappling Dummy | Partner |
-| Dummy Guard Pull Burpee | Grappling Dummy | Partner |
+| Dummy Guard Pass | Grappling Dummy | Built |
+| Dummy Knee Slide Pass | Grappling Dummy | Built |
+| Dummy Side Control Transition | Grappling Dummy | Built |
+| Dummy Mount Transition | Grappling Dummy | Built |
+| Dummy Armbar Drill | Grappling Dummy | Built |
+| Dummy Triangle Setup | Grappling Dummy | Built |
+| Dummy Rear Naked Choke Drill | Grappling Dummy | Built |
+| Dummy Back Take | Grappling Dummy | Built |
+| Dummy Takedown Shot | Grappling Dummy | Built |
+| Dummy Fireman's Carry | Grappling Dummy | Built |
+| Dummy Ground-and-Pound Posture Drill | Grappling Dummy | Built |
+| Dummy Drag and Carry | Grappling Dummy | Built |
+| Dummy Sprawl and Reshoot | Grappling Dummy | Built |
+| Dummy Bear Hug Squat | Grappling Dummy | Built |
+| Dummy Guard Pull Burpee | Grappling Dummy | Built |
 
 ---
 

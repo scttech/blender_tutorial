@@ -1,0 +1,12 @@
+# Dummy bear hug squat: hug the dummy upright to the chest (its head limp, its arms hanging behind it, its feet just off the floor) and squat to parallel, the chest staying upright, then stand; a pause at the bottom.
+# One rep is 4 s (120 frames). The dummy (a prop with 11 bones, tools/build_dummy.py) follows the athlete's chest; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyBearHugSquat"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 121, 1], pose = "p", set = { t = "=(f-1)/120" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyBearHugSquat", t = "=t" }

@@ -1,0 +1,12 @@
+# Dummy guard pull burpee: stand in front of the dummy, hold its collar, drop to the back pulling it down over you, then rock up to standing; the dummy is pulled to its knees over the athlete's legs.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) is posed with the athlete by tools/exercises/grapple.py; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyGuardPullBurpee"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 151, 1], pose = "p", set = { t = "=(f-1)/150" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyGuardPullBurpee", t = "=t" }

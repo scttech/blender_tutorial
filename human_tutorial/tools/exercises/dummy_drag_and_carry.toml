@@ -1,0 +1,13 @@
+# Dummy drag and carry: the dummy hugged to the chest (belly to belly, its head limp, its feet off the floor) and carried for distance, walking tall with a tight core. Shown in place (the body does not travel; the planted foot slides back).
+# One loop is two steps: 2.0 s (60 frames). The dummy is a prop with 11 bones (tools/build_dummy.py) that rides on the athlete's chest; the hug is hug_dummy in tools/exercises/grapple.py.
+name = "DummyDragAndCarry"
+python = ["poselib.py", "carry.py", "grapple.py"]
+timeline = [{ frames = [1, 61, 1], pose = "walk", set = { s = "=(f-1)/30" } }]
+
+[params]
+s = 0
+
+[poses.walk]
+generator = "walk_cycle"
+args = { s = "=s", stride = 0.50, bob = 0.012, lean = 4 }
+post = [ { fn = "hug_dummy", args = {} } ]

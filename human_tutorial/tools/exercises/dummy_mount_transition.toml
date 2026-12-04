@@ -1,0 +1,12 @@
+# Dummy mount transition: from side control to knee-on-belly to mount, hold, and back the same way.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) lies on its back with its head toward -y; the drill is in tools/exercises/grapple_drills.py (keys) and grapple.py (the engine). Keyed every frame.
+name = "DummyMountTransition"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 151, 1], pose = "p", set = { t = "=(f-1)/150" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyMountTransition", t = "=t" }

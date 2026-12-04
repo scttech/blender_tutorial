@@ -12,11 +12,13 @@ The normal, roughness and emission textures are shared by both materials.
 """
 import bpy, numpy as np, colorsys, os, tempfile
 
-body = bpy.data.objects["Body"]; me = body.data
-orig = bpy.data.materials.get("ClothesHairEyes") or bpy.data.materials.get("Material_0") or me.materials[0]
-orig.name = "ClothesHairEyes"
+BODY, TAG = globals().get("BODY", "Body"), globals().get("TAG", "")
+V_MIN = globals().get("V_MIN", 0.35)                 # the darkest a skin sample may be; the female's hair is the same orange hue as her skin but darker (V 0.3), so she uses 0.55                       # the female passes BODY = "Body_F", TAG = "_F"
+body = bpy.data.objects[BODY]; me = body.data
+orig = bpy.data.materials.get("ClothesHairEyes" + TAG) or (me.materials[0] if TAG else (bpy.data.materials.get("Material_0") or me.materials[0]))
+orig.name = "ClothesHairEyes" + TAG
 nt = orig.node_tree
-base_img = next(n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith(("base", "orig_base")))
+base_img = next(n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and (n.image.name.startswith(("base", "orig_base")) if not TAG else n.image.name.startswith("base_")))
 w, h = base_img.size; px = np.empty(w * h * 4, np.float32); base_img.pixels.foreach_get(px); px = px.reshape(h, w, 4)[:, :, :3]
 uv = me.uv_layers.active.data
 
@@ -30,7 +32,7 @@ for p in me.polygons:
     face_pts.append([sample(*(b0 * t[0] + b1 * t[1] + b2 * t[2])) for b0, b1, b2 in BARY])
 face_pts = np.array(face_pts)                                          # (faces, 7, 3)
 hsv = np.array([[colorsys.rgb_to_hsv(*c) for c in f] for f in face_pts])
-looks_skin = (hsv[:, :, 0] < 0.11) & (hsv[:, :, 1] > 0.25) & (hsv[:, :, 1] < 0.75) & (hsv[:, :, 2] > 0.35)
+looks_skin = (hsv[:, :, 0] < 0.11) & (hsv[:, :, 1] > 0.25) & (hsv[:, :, 1] < 0.75) & (hsv[:, :, 2] > V_MIN)
 # the EYES: a face with three or more samples (of seven) that are eye white (bright, grey) or iris (blue/green) near the head belongs to the clothes/hair/eyes material whatever else it covers
 eye_like = ((hsv[:, :, 1] < 0.2) & (hsv[:, :, 2] > 0.6)) | ((hsv[:, :, 0] > 0.3) & (hsv[:, :, 0] < 0.75) & (hsv[:, :, 1] > 0.15))
 face_z = np.array([np.mean([me.vertices[v].co.z for v in p.vertices]) for p in me.polygons])
@@ -50,18 +52,18 @@ grey_lin = np.clip(scale * luma(to_linear(px)) / luma(C_lin), 0.0, 1.0)
 grey = to_srgb(grey_lin)
 rgba = np.ones((h, w, 4), np.float32); rgba[:, :, 0] = rgba[:, :, 1] = rgba[:, :, 2] = grey
 tmp = tempfile.mkdtemp(); path = os.path.join(tmp, "skin_grey.jpg")
-old = bpy.data.images.get("skin_grey")
+old = bpy.data.images.get("skin_grey" + TAG)
 if old: bpy.data.images.remove(old)
 im = bpy.data.images.new("_sg", w, h, alpha=False, float_buffer=False); im.colorspace_settings.name = "sRGB"
 im.pixels.foreach_set(rgba.ravel()); im.update(); im.filepath_raw = path; im.file_format = 'JPEG'; im.save(quality=90)
 bpy.data.images.remove(im)
-grey_img = bpy.data.images.load(path); grey_img.name = "skin_grey"; grey_img.colorspace_settings.name = "sRGB"; grey_img.pack(); grey_img.use_fake_user = True
+grey_img = bpy.data.images.load(path); grey_img.name = "skin_grey" + TAG; grey_img.colorspace_settings.name = "sRGB"; grey_img.pack(); grey_img.use_fake_user = True
 print("skin_grey texture", os.path.getsize(path) // 1000, "KB on disk")
 
 # ---- 3. the Skin material: the original, with the base colour = grey texture x SkinTone
-skin_mat = bpy.data.materials.get("Skin")
+skin_mat = bpy.data.materials.get("Skin" + TAG)
 if skin_mat: bpy.data.materials.remove(skin_mat)
-skin_mat = orig.copy(); skin_mat.name = "Skin"; snt = skin_mat.node_tree
+skin_mat = orig.copy(); skin_mat.name = "Skin" + TAG; snt = skin_mat.node_tree
 bsdf = next(n for n in snt.nodes if n.type == 'BSDF_PRINCIPLED')
 link = next(l for l in snt.links if l.to_node == bsdf and l.to_socket.name == "Base Color"); tex = link.from_node
 tex.image = grey_img

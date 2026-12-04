@@ -1,0 +1,12 @@
+# Dummy fireman's carry: hinge to the dummy on the floor, lift it to the chest and onto the shoulders (across the back of the neck), hold, then lower it the same way.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) is posed with the athlete by tools/exercises/grapple.py; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyFiremansCarry"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 151, 1], pose = "p", set = { t = "=(f-1)/150" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyFiremansCarry", t = "=t" }

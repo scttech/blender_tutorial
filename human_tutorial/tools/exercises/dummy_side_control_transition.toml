@@ -1,0 +1,12 @@
+# Dummy side control transition: from side control the hips swing round the chest to north-south (head toward its legs, hips toward its head), staying low with the chest on the dummy, a pause, and back the same way.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) lies on its back with its head toward -y; the drill is in tools/exercises/grapple_drills.py (keys) and grapple.py (the engine). Keyed every frame.
+name = "DummySideControlTransition"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 121, 1], pose = "p", set = { t = "=(f-1)/120" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummySideControlTransition", t = "=t" }

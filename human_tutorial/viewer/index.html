@@ -13,7 +13,15 @@ scene.clearColor = new BABYLON.Color4(0.1, 0.11, 0.13, 1);
 const cam = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, Math.PI / 2.3, 5, new BABYLON.Vector3(0, 1, 0), scene); cam.attachControl(canvas, true); cam.wheelPrecision = 60; cam.minZ = 0.05;
 new BABYLON.HemisphericLight("h", new BABYLON.Vector3(0, 1, 0.3), scene);
 const ground = BABYLON.MeshBuilder.CreateGround("floor", { width: 6, height: 6 }, scene); ground.material = new BABYLON.StandardMaterial("g", scene); ground.material.diffuseColor = new BABYLON.Color3(0.25, 0.27, 0.3);
-BABYLON.SceneLoader.ImportMeshAsync("", "../exports/", "human_all_animations.glb", scene).then(res => {
+// ?model=female loads the woman (a character GLB with no animations) and applies the SAME animations file to her: Babylon matches the animation channels to her bones by name
+const MODEL = new URLSearchParams(location.search).get("model") === "female" ? "female" : "male";
+async function loadModel() {
+  if (MODEL === "male") return BABYLON.SceneLoader.ImportMeshAsync("", "../exports/", "human_all_animations.glb", scene);
+  const res = await BABYLON.SceneLoader.ImportMeshAsync("", "../exports/", "human_female_character.glb", scene);
+  await BABYLON.SceneLoader.ImportAnimationsAsync("../exports/", "human_all_animations.glb", scene, true, BABYLON.SceneLoaderAnimationGroupLoadingMode.NoSync);
+  res.animationGroups = scene.animationGroups.slice(); return res;
+}
+loadModel().then(res => {
   const root = res.meshes[0];                       // glTF is right-handed, Babylon left-handed: the loader adds a mirror on __root__; the model faces the camera we set up
   const bar = document.getElementById("bar"); let current = null;
   // skin tone: the body has two materials, "Skin" and "ClothesHairEyes"; setting the Skin material's albedoColor tints the skin (the texture is grey) and leaves the clothes, hair and eyes alone.
@@ -26,6 +34,9 @@ BABYLON.SceneLoader.ImportMeshAsync("", "../exports/", "human_all_animations.glb
     Tan: [0.4398, 0.1727, 0.075],
     Brown: [0.2301, 0.0855, 0.0366],
     Dark: [0.0992, 0.0366, 0.0188] };      // the Skin material's albedoColor, in LINEAR light (the same numbers as the GLB's baseColorFactor)
+  const mdl = document.createElement("select"); mdl.style.cssText = "padding:6px;border-radius:6px;background:#2a2e36;color:#eee;border:1px solid #556";
+  for (const [k, label] of [["male", "model: man"], ["female", "model: woman"]]) { const o = document.createElement("option"); o.value = k; o.textContent = label; o.selected = k === MODEL; mdl.appendChild(o); }
+  mdl.onchange = () => { location.search = "?model=" + mdl.value; }; bar.appendChild(mdl);
   const sel = document.createElement("select"); sel.style.cssText = "padding:6px;border-radius:6px;background:#2a2e36;color:#eee;border:1px solid #556";
   for (const k of Object.keys(TONES)) { const o = document.createElement("option"); o.value = JSON.stringify(TONES[k]); o.textContent = "skin: " + k; sel.appendChild(o); }
   sel.onchange = () => { const m = scene.getMaterialByName("Skin"); if (m) { const c = JSON.parse(sel.value); m.albedoColor = new BABYLON.Color3(c[0], c[1], c[2]); } }; bar.appendChild(sel);
@@ -35,12 +46,13 @@ BABYLON.SceneLoader.ImportMeshAsync("", "../exports/", "human_all_animations.glb
                   "Dumbbell.L": /dumbbell|hammer|lateral|front ?raise|arnold|reardelt|fly|concentration|tricep|manmaker|devilspress|walkinglunge|farmerscarry/i, "Dumbbell.R": /dumbbell|hammer|lateral|front ?raise|arnold|reardelt|fly|concentration|tricep|manmaker|devilspress|walkinglunge|farmerscarry/i,
                   Barbell: /^(?!.*(dumbbell|kettlebell|mace)).*(barbell|backsquat|frontsquat|goodmorning|overheadpress|uprightrow|deadlift|row|bench|skull)|thruster|cleanandpress/i,
                   Bench: /^(?!incline(dumbbell|barbell)).*(bench|fly|skull)|stepup|bulgarian|sittostand|inclinepushup|declinepushup|singlearmdumbbellrow/i, InclineBench: /incline(dumbbell|barbell)/i };
+  for (const n of ["Dummy", "Dm_Torso", "Dm_Head", "Dm_ArmL", "Dm_ForearmL", "Dm_ArmR", "Dm_ForearmR", "Dm_ThighL", "Dm_ShinL", "Dm_ThighR", "Dm_ShinR"]) PROPS[n] = /^dummy/i;      // the grappling dummy: its 11 parts show for the partner drills (all named Dummy...)
   let showProps = true;
   const updateProps = () => { for (const [name, re] of Object.entries(PROPS)) { const m = scene.getMeshByName(name); if (m) m.setEnabled(showProps && !!current && re.test(current.name)); } };
   const box = document.createElement("label"); box.innerHTML = '<input type="checkbox" checked> props'; box.firstChild.onchange = e => { showProps = e.target.checked; updateProps(); }; bar.appendChild(box);
   const show = (g, b) => { if (current) current.stop(); current = g; g.start(true); [...bar.children].forEach(x => x.classList.toggle("on", x === b)); updateProps(); };
   res.animationGroups.forEach(g => { const b = document.createElement("button"); b.textContent = g.name; b.onclick = () => show(g, b); bar.appendChild(b); });
-  if (res.animationGroups.length) bar.children[2].click();
+  if (res.animationGroups.length) bar.querySelector("button").click();
 });
 engine.runRenderLoop(() => scene.render()); addEventListener("resize", () => engine.resize());
 </script></body></html>

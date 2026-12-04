@@ -1,0 +1,12 @@
+# Dummy armbar drill: from mount, isolate the dummy's near arm and bring it to the chest, shift the hips toward its shoulder and lean back across it with a leg over its chest, hold, and reverse the same way.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) is posed with the athlete by tools/exercises/grapple.py; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyArmbarDrill"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 151, 1], pose = "p", set = { t = "=(f-1)/150" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyArmbarDrill", t = "=t" }

@@ -1,0 +1,11 @@
+# Leg pummeling: lying on the back, the legs cycle in and out as if replacing guard: one knee comes to the chest while the other leg goes out, then they swap; the hands are up and out in front of the chest, framing.
+# One loop is 2 s (60 frames): a left and a right. The left leg is in (thigh 23 degrees from the ceiling, knee bent 130) when s = 1 and out (67 degrees, 20) when s = -1; the right does the opposite.
+name = "LegPummeling"
+python = ["situp.py", "poselib.py"]
+timeline = [{ frames = [1, 61, 2], pose = "p" }]
+
+[poses.p]
+generator = "curl_body"
+args = { t = 0.18, top = 90, spine = [6, 5, 4], neck = 4, head = 3 }
+post = [ { fn = "ride_arms", args = { style = { frame = "Spine2", hand = [0.17, -0.40, 1.40], rot = [0, 0, 0], pole = [0.50, 0.0, 1.20], fist = 0.0 } } },
+         { fn = "lying_legs", args = { gl = "=45-22*sin(2*pi*(f-1)/60)", kl = "=75+55*sin(2*pi*(f-1)/60)", gr = "=45+22*sin(2*pi*(f-1)/60)", kr = "=75-55*sin(2*pi*(f-1)/60)" } } ]

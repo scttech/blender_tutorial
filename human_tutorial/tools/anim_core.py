@@ -29,6 +29,8 @@ rig, body, scene = bpy.data.objects["Rig"], bpy.data.objects["Body"], bpy.contex
 FPS = 30
 SLIDERS = ("fist", "index", "middle", "ring", "pinky", "thumb", "thumb_oppose", "grab_kettlebell", "grab_mace", "grab_bar_over", "grab_bar_under", "grab_kb_swing", "grab_kb_goblet", "grab_mace_swap", "grab_dumbbell", "grab_barbell", "grab_barbell_close", "grab_barbell_wide", "grab_barbell_under")
 
+DUMMY_BONES = ("Dummy", "Dm_Torso", "Dm_Head", "Dm_ArmL", "Dm_ForearmL", "Dm_ArmR", "Dm_ForearmR", "Dm_ThighL", "Dm_ShinL", "Dm_ThighR", "Dm_ShinR")
+
 def mirror_name(n): return n[:-2] + ".R" if n.endswith(".L") else n
 def rest_head(bone): return rig.data.bones[bone].head_local.copy()
 def to_local(bone, world_delta):
@@ -77,6 +79,7 @@ def base_pose():
     pose["Hand_IK.L"] = {"at": at("Hand_IK.L"), "wrot": (0, 0, 0), "props": {k: 0.0 for k in SLIDERS}}
     pose["Knee_Pole.L"] = {"at": at("Knee_Pole.L")}; pose["Elbow_Pole.L"] = {"at": at("Elbow_Pole.L")}
     for n in ("Kettlebell", "Mace", "PullupBar", "Dumbbell.L", "Barbell"): pose[n] = {"at": at(n), "rot": (0, 0, 0)}         # Dumbbell.L mirrors to Dumbbell.R
+    for n in DUMMY_BONES: pose[n] = {"at": at(n), "rot": (0, 0, 0)} if n == "Dummy" else {"rot": (0, 0, 0)}                  # the grappling dummy (build_dummy.py): named without .L/.R so it is never mirrored
     return pose
 
 def merge(base, pose):

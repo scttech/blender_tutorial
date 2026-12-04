@@ -1,0 +1,12 @@
+# Dummy back take: from beside the sitting dummy climb round to its back and seat the hooks, seatbelt grip, hold, and back the same way.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) is posed with the athlete by tools/exercises/grapple.py; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyBackTake"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 121, 1], pose = "p", set = { t = "=(f-1)/120" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyBackTake", t = "=t" }

@@ -19,31 +19,52 @@ import bpy, os, json, struct
 
 HOME = "/Users/chris/blender_tutorial/human_tutorial"
 OUT = globals().get("OUT", f"{HOME}/exports/human_all_animations.glb")
-PROPS = ("Kettlebell", "Mace", "PullupBar", "Dumbbell.L", "Dumbbell.R", "Barbell")      # the prop bones; the Bench is a plain object with no bone
-rig, body = bpy.data.objects["Rig"], bpy.data.objects["Body"]
+DUMMY = ("Dummy", "Dm_Torso", "Dm_Head", "Dm_ArmL", "Dm_ForearmL", "Dm_ArmR", "Dm_ForearmR", "Dm_ThighL", "Dm_ShinL", "Dm_ThighR", "Dm_ShinR")      # the grappling dummy's 11 parts (tools/build_dummy.py)
+PROPS = ("Kettlebell", "Mace", "PullupBar", "Dumbbell.L", "Dumbbell.R", "Barbell") + DUMMY      # the prop bones; the Bench is a plain object with no bone
+BODY = globals().get("BODY", "Body")              # "Body_F" exports the female model on the same rig
+ANIMATE = globals().get("ANIMATE", True)          # False: the character only (mesh, skeleton, props), no animations: for an app that loads the animations once (see female-model.md)
+rig, body = bpy.data.objects["Rig"], bpy.data.objects[BODY]
 
 # the actions must not be assigned (an assigned action would be exported as the "active" pose too), and the scene must be at rest
 if rig.animation_data: rig.animation_data.action = None
 for pb in rig.pose.bones:
     pb.location = (0, 0, 0); pb.rotation_mode = 'XYZ'; pb.rotation_euler = (0, 0, 0)
 bpy.context.scene.frame_set(1)
-for n in ("Body", "Rig", "Bench", "InclineBench") + PROPS: bpy.data.objects[n].hide_set(False)
-mat = body.data.materials[0]; culling_before = mat.use_backface_culling; mat.use_backface_culling = True
+OBJS = [body] + [bpy.data.objects[n] for n in ("Rig", "Bench", "InclineBench") + PROPS]
+for o in OBJS: o.hide_set(False)
+mats = list(body.data.materials); culling_before = [m.use_backface_culling for m in mats]
+for m in mats: m.use_backface_culling = True
+# a second body's materials carry a suffix (Skin_F, ClothesHairEyes_F) so both bodies can live in one file; the app looks for "Skin", so for the export the suffixed ones take the plain names
+# and the other body's materials step aside for the duration
+renamed = []; body_name = body.name
+if BODY != "Body":
+    male = bpy.data.objects.get("Body")                                      # the mesh is called Body in the file too, so the app finds it the same way for either model
+    if male is not None and male is not body: male.name = "Body_M"
+    body.name = "Body"
+    for m in mats:
+        base = m.name.rsplit("_F", 1)[0]; other = bpy.data.materials.get(base)
+        if other is not None and other not in mats: other.name = base + "_M"; renamed.append((other, base))
+        renamed.append((m, m.name)); m.name = base
 
 deform_before = {n: rig.data.bones[n].use_deform for n in PROPS}
 for n in PROPS: rig.data.bones[n].use_deform = True
 try:
     bpy.ops.object.select_all(action='DESELECT')
-    for n in ("Body", "Rig", "Bench", "InclineBench") + PROPS: bpy.data.objects[n].select_set(True)
+    for o in OBJS: o.select_set(True)
     bpy.context.view_layer.objects.active = rig
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
-                              export_animation_mode='ACTIONS', export_def_bones=True, export_force_sampling=True,
+                              export_animation_mode='ACTIONS', export_animations=ANIMATE, export_def_bones=True, export_force_sampling=True,
                               export_optimize_animation_size=True, export_image_format='AUTO', export_apply=False)
 finally:
     for n, v in deform_before.items(): rig.data.bones[n].use_deform = v        # always put the flags back
-    mat.use_backface_culling = culling_before if globals().get("KEEP_CULLING") is False else True
+    for m, c in zip(mats, culling_before): m.use_backface_culling = c if globals().get("KEEP_CULLING") is False else True
+    for m, name in reversed(renamed): m.name = name
+    if body.name != body_name:
+        body.name = body_name
+        male = bpy.data.objects.get("Body_M")
+        if male is not None: male.name = "Body"
 
 f = open(OUT, "rb"); f.read(12); n, _ = struct.unpack("<I4s", f.read(8)); g = json.loads(f.read(n))
-print(f"wrote {OUT} | {os.path.getsize(OUT) / 1e6:.2f} MB | joints {len(g['skins'][0]['joints'])} | animations {len(g['animations'])}: {[a['name'] for a in g['animations']]}")
+print(f"wrote {OUT} | {os.path.getsize(OUT) / 1e6:.2f} MB | joints {len(g['skins'][0]['joints'])} | animations {len(g.get('animations', []))}: {[a['name'] for a in g.get('animations', [])]}")
 print("prop deform flags restored:", {n: rig.data.bones[n].use_deform for n in PROPS}, "| doubleSided:", g["materials"][0].get("doubleSided"))

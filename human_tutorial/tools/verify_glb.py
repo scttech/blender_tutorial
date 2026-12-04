@@ -54,7 +54,7 @@ def world(i, an, t):
     M = local(i,an,t); p = parent.get(i)
     return (world(p,an,t) if p is not None else np.eye(4)) @ M
 # body mesh
-body = bpy.data.objects["Body"]; rig = bpy.data.objects["Rig"]
+body = bpy.data.objects[globals().get("BODY", "Body")]; rig = bpy.data.objects["Rig"]
 mesh_node = next(i for i,n in enumerate(nodes) if "skin" in n and "mesh" in n)
 skin = g["skins"][nodes[mesh_node]["skin"]]; joints = skin["joints"]; ibm = acc(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
 prim = g["meshes"][nodes[mesh_node]["mesh"]]["primitives"]
@@ -80,7 +80,7 @@ def skinned(an, t):
     M = (W[:,:,None,None]*mats[J]).sum(1)
     P4 = np.concatenate([POS,np.ones((len(POS),1))],1)
     return np.einsum("nij,nj->ni",M,P4)[:,:3]
-props = {n:next(i for i,nd in enumerate(nodes) if nd.get("name")==n and "mesh" in nd) for n in ("Kettlebell","Mace","PullupBar","Dumbbell.L","Dumbbell.R","Barbell")}
+props = {n:next(i for i,nd in enumerate(nodes) if nd.get("name")==n and "mesh" in nd) for n in ("Kettlebell","Mace","PullupBar","Dumbbell.L","Dumbbell.R","Barbell","Dummy","Dm_Torso","Dm_Head","Dm_ArmL","Dm_ForearmL","Dm_ArmR","Dm_ForearmR","Dm_ThighL","Dm_ShinL","Dm_ThighR","Dm_ShinR")}
 res = {}; REF = {}
 for act in sorted(bpy.data.actions, key=lambda a:a.name):
     an = act.name; f0,f1 = act.frame_range; rig.animation_data_create(); rig.animation_data.action = act
@@ -109,4 +109,4 @@ for pb in rig.pose.bones: pb.location=(0,0,0); pb.rotation_euler=(0,0,0)
 bpy.context.scene.frame_set(1)
 
 REF = {a:{f:v for f,v in d.items() if v} for a,d in REF.items()}
-json.dump(REF, open('/tmp/glb_reference.json','w'))
+json.dump(REF, open(globals().get('REF_OUT', '/tmp/glb_reference.json'),'w'))

@@ -1,0 +1,12 @@
+# Dummy guard pass: from a crouch at the dummy's feet, holding its raised shins, push the legs across to one side, step around them to the other side and drop across its chest into side control, then reverse the same way.
+# One rep is 4 s (120 frames): the pass and the settle take 1.8 s, a pause of 0.4 s, and the way back 1.8 s. The dummy (a prop with 11 bones, tools/build_dummy.py) lies on its back with its head toward -y; the drill is in tools/exercises/grapple_drills.py.
+name = "DummyGuardPass"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 121, 1], pose = "p", set = { t = "=(f-1)/120" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyGuardPass", t = "=t" }

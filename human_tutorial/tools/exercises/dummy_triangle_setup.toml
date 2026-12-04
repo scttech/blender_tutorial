@@ -1,0 +1,12 @@
+# Dummy triangle setup: on the back with the dummy kneeling over the legs (closed guard), push an arm across, climb the hips and swing a leg over the shoulder to lock the triangle, hold, and reverse.
+# The dummy (a prop with 11 bones, tools/build_dummy.py) is posed with the athlete by tools/exercises/grapple.py; the keys are in tools/exercises/grapple_drills.py. Keyed every frame.
+name = "DummyTriangleSetup"
+python = ["grapple.py", "grapple_drills.py"]
+timeline = [{ frames = [1, 151, 1], pose = "p", set = { t = "=(f-1)/150" } }]
+
+[params]
+t = 0
+
+[poses.p]
+generator = "grapple_pose"
+args = { drill = "DummyTriangleSetup", t = "=t" }

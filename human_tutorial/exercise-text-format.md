@@ -46,6 +46,8 @@ Hips = { move = [0, 0.14, "=-depth"] }          # "=..." is an expression: param
 
 **Tuning a new exercise:** write the file, run it, read `tools/check_actions.py`. When reach fails, scan the parameters with a probe (compile the file with a grid of values, pose one key, print the wrist error): the kettlebell deadlift's top and middle were fixed that way (the bell was too far from the shoulders; then the arms were pulled out of reach midway until the bell's path was lifted by 5 cm). **Key a curve densely** (every 3 to 5 frames) whenever a limb sweeps an arc: the hanging leg raise's knee folded to 90 degrees with only the ends keyed, and 32 degrees at the worst of the dense keys.
 
+**Partner drills (the grappling dummy):** an exercise with a dummy is three lines of text that call `grapple_pose(drill, t)`; the keys are in `grapple_drills.py` and the engine in `grapple.py` (see [partner-drills.md](partner-drills.md)). The text file lists `python = ["grapple.py", "grapple_drills.py"]`, keys every frame (`frames = [1, 121, 1]`), and the registry entry uses `extra = ("dummy_extra", None)` with `clearance = [("dummy_clear_mm", 3)]`.
+
 **What is not converted yet:** the sit-up, pull-up, chin-up and kettlebell swing are still Python tables (their generators are used by text files: `situp.py`, `pullup.py`).
 
 **Limits:** the format does not yet cover a pose that depends on the previous one, the `contact_extra`/`bar_extra` measurement helpers (those stay in Python), or a diagram output. The `HalfSquat` entry in the registry is a demonstration, not an exercise from the app; it passes every check except that nobody has looked at it.
